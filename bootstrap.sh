@@ -38,7 +38,7 @@ REPOS=(demo skills)
 DEST="$HOME/sonada-io"
 
 # AWS CLI profiles for R&D: sign-in through IAM Identity Center, then `aws sso login --profile sonada-dev-power`.
-# Only the roles the Engineers group has (ops/identity). This repo is public, so the account IDs aren't here: they come
+# Only the roles the Engineers group has (infra/identity). This repo is public, so the account IDs aren't here: they come
 # in the command from the hire's Setup Task (--aws-dev-account, --aws-backoffice-account). Without them, no profiles.
 AWS_CONFIG="$HOME/.aws/config"
 AWS_PORTAL="https://d-9066649453.awsapps.com/start"
