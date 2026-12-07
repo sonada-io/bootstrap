@@ -109,7 +109,7 @@ summary() {
   fi
   local n=1
   echo "    Next:"
-  echo "    $((n++)). Quit Chrome if it is open (Cmd+Q), open it again and sign in with your Sonada account. When Chrome says 1Password and Claude were added, click Enable on each, then open Claude in Chrome from the extensions menu and sign in with your Sonada account."
+  echo "    $((n++)). Quit Chrome if it is open (Cmd+Q), open it again and sign in with your Sonada account. When Chrome says 1Password and Claude were added, click Enable on each."
   if ((MILA_READY)); then echo "    $((n++)). Quit Claude and open it again, so it loads Mila."; fi
   if [[ "$ROLE" == "rnd" ]]; then
     echo "    $((n++)). Open Docker once and accept its terms."
