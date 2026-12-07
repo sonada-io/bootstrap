@@ -24,6 +24,7 @@ RND_APPS=("docker-desktop:Docker")
 # Chrome extensions, by Web Store ID. Chrome adds them at its next start and asks once to enable each.
 CHROME_EXTENSIONS=(
   "aeblfdkhhhdcdjpifhhbdiojplfjncoa:1Password"
+  "fcoeoabgfenejglbffodgkkbkcdhcgfn:Claude in Chrome"
 )
 CHROME_EXTERNAL_DIR="$HOME/Library/Application Support/Google/Chrome/External Extensions"
 TAPS=(hashicorp/tap)
@@ -108,7 +109,7 @@ summary() {
   fi
   local n=1
   echo "    Next:"
-  echo "    $((n++)). Quit Chrome if it is open (Cmd+Q), open it again and sign in with your Sonada account. When Chrome says 1Password was added, click Enable."
+  echo "    $((n++)). Quit Chrome if it is open (Cmd+Q), open it again and sign in with your Sonada account. When Chrome says 1Password and Claude were added, click Enable on each."
   if ((MILA_READY)); then echo "    $((n++)). Quit Claude and open it again, so it loads Mila."; fi
   if [[ "$ROLE" == "rnd" ]]; then
     echo "    $((n++)). Open Docker once and accept its terms."
