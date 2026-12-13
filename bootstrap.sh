@@ -195,6 +195,27 @@ claude_code_sign_in() {
   "$CLAUDE" auth status >/dev/null 2>&1
 }
 
+# The DMG of the latest Mila release. The GitHub API allows only 60 anonymous calls an hour per IP, so a shared
+# office network or a few runs get a 403: it sends gh's token when gh is signed in, and if the API still fails it
+# reads the release tag from the redirect of the releases/latest page, which has no such limit, and builds the URL
+# from Mila's asset name (Mila-1.9.9.dmg for v1.9.9). A wrong URL just fails the download; the signature check
+# in mila_install still decides what gets installed.
+mila_dmg_url() {
+  local token url tag
+  local -a auth=()
+  if command -v gh >/dev/null 2>&1; then token="$(gh auth token 2>/dev/null || true)"; fi
+  if [[ -n "$token" ]]; then auth=(-H "Authorization: Bearer $token"); fi
+  url="$(curl -fsSL ${auth[@]+"${auth[@]}"} "https://api.github.com/repos/$MILA_REPO/releases/latest" 2>/dev/null |
+    grep -o '"browser_download_url": *"[^"]*\.dmg"' | head -1 | sed -E 's/.*"(https[^"]+)"/\1/')" || true
+  if [[ -z "$url" ]]; then
+    tag="$(curl -fsSL -o /dev/null -w '%{url_effective}' "https://github.com/$MILA_REPO/releases/latest" 2>/dev/null)" ||
+      tag=""
+    tag="${tag##*/}"
+    if [[ "$tag" == v[0-9]* ]]; then url="https://github.com/$MILA_REPO/releases/download/$tag/Mila-${tag#v}.dmg"; fi
+  fi
+  printf '%s' "$url"
+}
+
 # The latest Mila release from GitHub: download the DMG, check Apple's signature, copy the app to /Applications.
 # The copy goes to a temp folder first, so a failed run never leaves a half-copied app behind.
 mila_install() {
@@ -208,8 +229,7 @@ mila_install() {
     warn "Mila needs macOS 14 or later. Update macOS, then run the command again."
     return 1
   fi
-  url="$(curl -fsSL "https://api.github.com/repos/$MILA_REPO/releases/latest" |
-    grep -o '"browser_download_url": *"[^"]*\.dmg"' | head -1 | sed -E 's/.*"(https[^"]+)"/\1/')" || true
+  url="$(mila_dmg_url)"
   if [[ -z "$url" ]]; then
     warn "couldn't find Mila's download on GitHub"
     return 1
@@ -403,10 +423,10 @@ git_identity() {
   if [[ -n "$email" ]]; then
     ok "git email: $email"
   else
-    email="$(gh api user/emails --jq '[.[] | select(.verified and (.email | endswith("@sonada.io")))][0].email // empty' \
+    email="$(gh api user/emails --jq '[.[] | select(.verified and (.email | endswith("@sonada.com")))][0].email // empty' \
       2>/dev/null)" || email=""
     if [[ -z "$email" ]]; then
-      warn "Your GitHub account has no verified @sonada.io email. Add it in GitHub, Settings, Emails, then run again."
+      warn "Your GitHub account has no verified @sonada.com email. Add it in GitHub, Settings, Emails, then run again."
       return 1
     fi
     git config --global user.email "$email" && ok "git email: $email"
