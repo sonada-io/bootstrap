@@ -198,7 +198,7 @@ claude_code_sign_in() {
 # The latest Mila release from GitHub: download the DMG, check Apple's signature, copy the app to /Applications.
 # The copy goes to a temp folder first, so a failed run never leaves a half-copied app behind.
 mila_install() {
-  local major url tmp rc=0
+  local major tag url tmp rc=0
   major="$(sw_vers -productVersion | cut -d. -f1)"
   if [[ -z "$MILA_TEAM_ID" ]]; then
     warn "MILA_TEAM_ID is empty in bootstrap.sh, so Mila can't be checked and wasn't installed"
@@ -208,9 +208,11 @@ mila_install() {
     warn "Mila needs macOS 14 or later. Update macOS, then run the command again."
     return 1
   fi
-  url="$(curl -fsSL "https://api.github.com/repos/$MILA_REPO/releases/latest" |
-    grep -o '"browser_download_url": *"[^"]*\.dmg"' | head -1 | sed -E 's/.*"(https[^"]+)"/\1/')" || true
-  if [[ -z "$url" ]]; then
+  # The releases/latest page redirects to the newest tag and, unlike the GitHub API, has no anonymous rate limit.
+  tag="$(curl -fsSL -o /dev/null -w '%{url_effective}' "https://github.com/$MILA_REPO/releases/latest")" || true
+  tag="${tag##*/}"
+  url="https://github.com/$MILA_REPO/releases/download/$tag/Mila-${tag#v}.dmg"
+  if [[ "$tag" != v* ]]; then
     warn "couldn't find Mila's download on GitHub"
     return 1
   fi
@@ -403,10 +405,10 @@ git_identity() {
   if [[ -n "$email" ]]; then
     ok "git email: $email"
   else
-    email="$(gh api user/emails --jq '[.[] | select(.verified and (.email | endswith("@sonada.io")))][0].email // empty' \
+    email="$(gh api user/emails --jq '[.[] | select(.verified and (.email | endswith("@sonada.com")))][0].email // empty' \
       2>/dev/null)" || email=""
     if [[ -z "$email" ]]; then
-      warn "Your GitHub account has no verified @sonada.io email. Add it in GitHub, Settings, Emails, then run again."
+      warn "Your GitHub account has no verified @sonada.com email. Add it in GitHub, Settings, Emails, then run again."
       return 1
     fi
     git config --global user.email "$email" && ok "git email: $email"
