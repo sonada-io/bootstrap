@@ -35,7 +35,7 @@ OMZ_PLUGINS="git gh"
 RND_OMZ_PLUGINS="git gh aws gcloud"
 NPM_VERSION="11.19"
 ORG="sonada-io"
-REPOS=(demo skills)
+REPOS=(demo platform skills)
 DEST="$HOME/sonada-io"
 
 # AWS CLI profiles for R&D: sign-in through IAM Identity Center, then `aws sso login --profile sonada-dev-power`.
